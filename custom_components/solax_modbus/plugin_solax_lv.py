@@ -1801,7 +1801,7 @@ SENSOR_TYPES_MAIN: list[SolaXModbusSensorEntityDescription] = [
         native_unit_of_measurement=UnitOfTemperature.CELSIUS,
         device_class=SensorDeviceClass.TEMPERATURE,
         state_class=SensorStateClass.MEASUREMENT,
-        register=0x242,
+        register=0xC07,
         register_type=REG_INPUT,
         register_data_type=REGISTER_S16,
         allowedtypes=AC | HYBRID | GEN2,
@@ -2185,7 +2185,7 @@ SENSOR_TYPES_MAIN: list[SolaXModbusSensorEntityDescription] = [
         register=0xC07,
         register_type=REG_INPUT,
         scale=0.1,
-        allowedtypes=AC | HYBRID,
+        allowedtypes=AC | HYBRID | GEN,
         entity_category=EntityCategory.DIAGNOSTIC,
         entity_registry_enabled_default=False,
     ),
@@ -2198,7 +2198,19 @@ SENSOR_TYPES_MAIN: list[SolaXModbusSensorEntityDescription] = [
         register_type=REG_INPUT,
         register_data_type=REGISTER_S16,
         scale=0.1,
-        allowedtypes=AC | HYBRID,
+        allowedtypes=AC | HYBRID | GEN,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+    ),
+    SolaXModbusSensorEntityDescription(
+        name="Battery Temp Low",
+        key="battery_temp_low",
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        device_class=SensorDeviceClass.TEMPERATURE,
+        register=0xC08,
+        register_type=REG_INPUT,
+        register_data_type=REGISTER_S16,
+        allowedtypes=AC | HYBRID | GEN2,
         entity_category=EntityCategory.DIAGNOSTIC,
         entity_registry_enabled_default=False,
     ),
@@ -2393,10 +2405,7 @@ class solax_lv_plugin(plugin_base):
             seriesnumber = "unknown"
 
         # derive invertertupe from seriiesnumber
-        if seriesnumber.startswith("HL1050"):
-            invertertype = HYBRID | GEN | X1  # X1-Hybrid-LV 5kW #2507
-            self.inverter_model = f"X1-Hybrid-LV {seriesnumber[4:5]}.{seriesnumber[5:6]}kW"
-        elif seriesnumber.startswith("HL1060"):
+        if seriesnumber.startswith("HL1060"):
             invertertype = HYBRID | GEN | X1  # X1-Hybrid-LV 6kW
             self.inverter_model = f"X1-Hybrid-LV {seriesnumber[4:5]}.{seriesnumber[5:6]}kW"
         elif seriesnumber.startswith("10J080"):
